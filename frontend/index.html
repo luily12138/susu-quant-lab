@@ -3,316 +3,198 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SUSU Quant Lab · 策略研究迭代工作台</title>
+<title>SUSU Quant Lab · 策略辩论与校验</title>
 <style>
-:root{--bg:#0a0e1a;--panel:#121830;--panel2:#182040;--line:#2a3565;--cyan:#22d3ee;--pink:#f472b6;--txt:#e2e8f0;--dim:#94a3b8;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
-header{padding:14px 16px;background:linear-gradient(90deg,#131a3a,#2a1245);border-bottom:2px solid var(--cyan);position:sticky;top:0;z-index:9}
-header h1{margin:0;font-size:19px}header h1 span{color:var(--cyan)}
-header p{margin:4px 0 0;color:var(--dim);font-size:12px}
-nav{display:flex;gap:6px;padding:10px 12px;flex-wrap:wrap}
-nav button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
-nav button.on{background:var(--cyan);color:#06202a;font-weight:700}
-main{padding:0 12px 40px;max-width:1100px;margin:auto}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
-.card h2{margin:0 0 10px;font-size:16px;color:var(--cyan)}
-.card h3{margin:12px 0 6px;font-size:14px;color:var(--pink)}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
-th:first-child,td:first-child{text-align:left}
-.pos{color:var(--ok)}.neg{color:var(--bad)}.dim{color:var(--dim)}.warn{color:var(--warn)}
-textarea,input,select{width:100%;background:#0d1330;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:13px;margin:4px 0 10px}
-textarea{font-family:ui-monospace,monospace;min-height:180px}
-.btn{background:var(--cyan);color:#06202a;border:0;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}
-.btn.pink{background:var(--pink);color:#2a0a1a}.btn.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
-.btn:disabled{opacity:.45}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.stat{background:var(--panel2);border-radius:10px;padding:10px}.stat b{font-size:18px;display:block}
-.stat span{color:var(--dim);font-size:12px}
-.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;border:1px solid var(--line)}
-.badge.lock{color:var(--warn);border-color:var(--warn)}
-.badge.on{color:var(--ok);border-color:var(--ok)}
-label{font-size:12px;color:var(--dim)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.log{font-size:12px;color:var(--dim);max-height:180px;overflow:auto}
-.log div{padding:3px 0;border-bottom:1px dashed var(--line)}
-.hidden{display:none}
-#banner{background:#3a2a08;color:var(--warn);padding:8px 14px;font-size:13px}
+:root{--bg:#0d1220;--card:#161e33;--line:#2a3757;--txt:#e8edf7;--mut:#93a3c4;--acc:#5ee0c8;--warn:#ffb454;--bad:#ff7a7a;--ok:#6fe08a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:20px;margin:6px 0 2px}.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--acc)}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+input,textarea{width:100%;background:#0b101f;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:9px 10px;font-size:14px}
+textarea{min-height:96px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.row{grid-template-columns:1fr}}
+button{background:var(--acc);color:#06231c;border:0;border-radius:9px;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.msg{border-left:3px solid var(--line);padding:8px 12px;margin:10px 0;background:#101830;border-radius:0 8px 8px 0;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.msg .who{font-weight:700;font-size:13px;margin-bottom:4px}
+.researcher{border-color:var(--acc)}.researcher .who{color:var(--acc)}
+.skeptic{border-color:var(--warn)}.skeptic .who{color:var(--warn)}
+.sonnet{border-color:#8ab4ff}.sonnet .who{color:#8ab4ff}
+.sys{border-color:var(--mut);color:var(--mut)}
+.badge{display:inline-block;padding:1px 9px;border-radius:20px;font-size:12px;font-weight:700}
+.pass{background:#12351c;color:var(--ok)}.reject{background:#3d1717;color:var(--bad)}.mock{background:#3a2c10;color:var(--warn)}
+.note{font-size:12px;color:var(--mut)}
+#finalBox{display:none}
 </style>
 </head>
 <body>
-<header>
-  <h1>⚙️ SUSU <span>Quant Lab</span> · 策略研究迭代工作台</h1>
-  <p>管理层 SUSU 指挥官调度三层模型：Opus 想 · Sonnet 验 · 便宜模型跑腿 ｜ 万元账户冻结口径 ｜ 开发集 2017–2022 双月36组</p>
-</header>
-<div id="banner" class="hidden"></div>
-<nav>
-  <button data-tab="susu" class="on">SUSU指挥官</button>
-  <button data-tab="data">数据</button>
-  <button data-tab="backtest">策略回测</button>
-  <button data-tab="models">三层模型</button>
-  <button data-tab="iterate">迭代闭环</button>
-  <button data-tab="records">记录</button>
-</nav>
-<main>
-<section id="tab-susu">
-  <div class="card"><h2>🎖️ SUSU 指挥官面板</h2>
-    <div class="grid" id="layerStatus"></div>
-    <h3>待 luily 判定</h3><div id="decisions" class="dim">暂无</div>
-    <h3>任务队列（SUSU agent 接口）</h3>
-    <div class="row"><input id="taskTitle" placeholder="给SUSU派个任务，如：核查最新数据覆盖率" style="flex:1;margin:0">
-    <button class="btn" onclick="addTask()">派活</button></div>
-    <div id="tasks" class="dim" style="margin-top:8px">暂无任务</div>
-    <h3>SUSU 日志</h3><div class="log" id="susuLog"></div>
-  </div>
-</section>
+<div class="wrap">
+<h1>SUSU Quant Lab</h1>
+<div class="sub">只做两件事：Opus 辩论出策略 → Sonnet 风控校验。回测和判定回 SUSU 聊天窗口。</div>
 
-<section id="tab-data" class="hidden">
-  <div class="card"><h2>📦 数据层</h2><div id="coverage" class="dim">加载中…</div>
-    <h3>8项固定验收表</h3><div id="acceptance"></div>
-    <h3>封存验证集</h3>
-    <p><span class="badge lock">🔒 2023–2025 已锁定</span>
-    <span class="dim">策略冻结并经 luily 批准后才可开启；引擎未加载该段数据，防过拟合。</span></p>
-  </div>
-</section>
+<div class="card">
+<h2>1 · 模型 Key（只存本机浏览器，不上传）</h2>
+<div class="row">
+<div>
+<label>Opus API Key（想）</label>
+<input id="opusKey" type="password" placeholder="sk-... 留空则 mock 演示" autocomplete="off">
+<label>Opus 模型名</label>
+<input id="opusModel" value="claude-opus-5-6">
+<label>Opus 接口地址（OpenAI 兼容）</label>
+<input id="opusBase" value="https://api.anthropic.com/v1">
+</div>
+<div>
+<label>Sonnet API Key（验）</label>
+<input id="sonnetKey" type="password" placeholder="sk-... 留空则 mock 演示" autocomplete="off">
+<label>Sonnet 模型名</label>
+<input id="sonnetModel" value="claude-sonnet-5-6">
+<label>Sonnet 接口地址（OpenAI 兼容）</label>
+<input id="sonnetBase" value="https://api.anthropic.com/v1">
+</div>
+</div>
+<div class="note">用中转站就把接口地址改成中转站的（如 https://xxx.com/v1），模型名填中转站给的名字。</div>
+</div>
 
-<section id="tab-backtest" class="hidden">
-  <div class="card"><h2>🧪 策略回测（结构化规则 JSON）</h2>
-    <div class="row">
-      <select id="presetSel" style="flex:1;margin:0"></select>
-      <button class="btn ghost" onclick="loadPreset()">载入预设</button>
-    </div>
-    <textarea id="strategyJson" spellcheck="false"></textarea>
-    <div class="row"><button class="btn" id="btBtn" onclick="runBacktest()">▶ 跑36组回测</button>
-    <span class="dim" id="btHint">口径：1万/组独立账户 · 100股整手 · T+1 · 佣金万一最低5元 · 历史印花税 · 前日信号次日开盘 · 涨跌停停牌不可成交</span></div>
-    <div id="btResult"></div>
-  </div>
-</section>
+<div class="card">
+<h2>2 · 研究方向 / 约束</h2>
+<textarea id="direction">A股纯多头，初始本金10000元，100股起买，T+1，佣金万一单笔最低5元，低换手。找有明确经济机制、扣费后有稳定盈利潜力的策略，不要常规均线金叉/RSI套公式，不要用未来信息，财报是最新修订值不能用于历史选股。</textarea>
+<label>校验打回后最多修正轮数</label>
+<input id="maxLoops" type="number" value="3" min="1" max="5" style="width:90px">
+<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+<button id="startBtn">开始辩论 + 校验</button>
+<button id="stopBtn" class="ghost" disabled>停止</button>
+</div>
+<div class="note" id="modeNote"></div>
+</div>
 
-<section id="tab-models" class="hidden">
-  <div class="card"><h2>🧠 三层模型配置</h2>
-    <p class="dim">Key 只存本机浏览器 localStorage，不上传服务器、不进 git。OpenAI 兼容接口。temperature 默认不传（Opus 5.6 不支持非默认 temperature）。无 Key 时自动 mock 演示。</p>
-    <div id="modelForms"></div>
-    <label>后端 API 地址（本地跑 server.py 时填，如 http://127.0.0.1:8765；同源留空）</label>
-    <input id="apiBase" placeholder="留空=同源">
-    <button class="btn" onclick="saveModels()">保存配置（本地）</button>
-    <span id="saveHint" class="dim"></span>
-  </div>
-</section>
+<div class="card">
+<h2>3 · 辩论与校验过程</h2>
+<div id="log"><div class="note">还没开始。点上面按钮，研究员先提案，质疑者挑毛病，研究员修正，然后 Sonnet 校验；打回会自动退回修正再验。</div></div>
+</div>
 
-<section id="tab-iterate" class="hidden">
-  <div class="card"><h2>🔁 迭代闭环</h2>
-    <p class="dim">SUSU 调度：Opus 多空辩论出策略 → Sonnet 风控校验 → 真实引擎回测 → 结果回喂下一轮。判定权在 luily。</p>
-    <label>研究简报</label>
-    <textarea id="brief" style="min-height:80px">为1万元A股纯多头账户设计一套低换手、经济机制明确、不断空仓的策略。已有价量方向（趋势追踪/短期反转/量价反转/放量突破）36组双月回测均未合格，不要只调参数，要换收益来源。</textarea>
-    <div class="row"><button class="btn pink" id="iterBtn" onclick="runIterate()">▶ 跑一轮迭代</button>
-    <span class="dim" id="iterHint"></span></div>
-    <div id="iterResult"></div>
-  </div>
-</section>
-
-<section id="tab-records" class="hidden">
-  <div class="card"><h2>🗂️ 迭代记录</h2><div id="runs" class="dim">加载中…</div></div>
-</section>
-</main>
+<div class="card" id="finalBox">
+<h2>4 · 最终结果（一键复制，贴回聊天窗口让 SUSU 回测）</h2>
+<div id="verdict"></div>
+<textarea id="finalText" style="min-height:220px"></textarea>
+<div style="margin-top:10px"><button id="copyBtn">一键复制全文</button> <span class="note" id="copyNote"></span></div>
+</div>
+</div>
 
 <script>
 const $=id=>document.getElementById(id);
-let DEMO=null, lastSummary=null;
-const apiBase=()=> (localStorage.getItem('apiBase')||'').replace(/\/$/,'');
-async function api(path,opts){
-  const r=await fetch(apiBase()+path,opts);
-  if(!r.ok) throw new Error((await r.text()).slice(0,200));
-  return r.json();
-}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on');
-  ['susu','data','backtest','models','iterate','records'].forEach(t=>
-    $('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
-  if(b.dataset.tab==='records') loadRuns();
-  if(b.dataset.tab==='susu') loadSusu();
+const store={get(k,d){try{return localStorage.getItem('sqlab.'+k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem('sqlab.'+k,v)}catch(e){}}};
+['opusKey','opusModel','opusBase','sonnetKey','sonnetModel','sonnetBase','direction'].forEach(id=>{
+  const v=store.get(id,null); if(v!==null&&v!=='') $(id).value=v;
+  $(id).addEventListener('change',()=>store.set(id,$(id).value.trim()));
 });
-function fmt(n){return n==null?'—':Number(n).toLocaleString('zh-CN',{maximumFractionDigits:2})}
-function cls(n){return n>0?'pos':(n<0?'neg':'')}
+let aborted=false, running=false;
 
-/* ---------- 演示数据(真实引擎预计算, 无后端时使用) ---------- */
-async function loadDemo(){
-  try{ DEMO=await (await fetch('demo_data.json')).json(); }catch(e){}
-  try{ await api('/api/health'); }
-  catch(e){
-    $('banner').classList.remove('hidden');
-    $('banner').textContent='⚠️ 演示模式：当前为静态预览，回测结果为真实引擎预计算数据；实时回测/模型调用需本地启动后端（见仓库 README），或在「三层模型」页填后端地址。';
-  }
+function addMsg(cls,who){
+  const d=document.createElement('div');d.className='msg '+cls;
+  d.innerHTML='<div class="who"></div><div class="body"></div>';
+  d.querySelector('.who').textContent=who;
+  $('log').appendChild(d); d.scrollIntoView({behavior:'smooth',block:'end'});
+  return d.querySelector('.body');
 }
+function sysMsg(t){addMsg('sys','系统').textContent=t;}
 
-/* ---------- SUSU指挥官 ---------- */
-async function loadSusu(){
-  let st;
-  try{ st=await api('/api/susu/state'); }
-  catch(e){ st=(DEMO&&DEMO.susu_state)||{layer_status:{susu:'demo',opus:'idle',sonnet:'idle',worker:'idle'},decisions:[],tasks:[],log:[{ts:'',msg:'演示模式: 启动本地后端后SUSU实时调度'}]}; }
-  const names={susu:'SUSU 管理层',opus:'Opus 想',sonnet:'Sonnet 验',worker:'便宜模型 跑腿'};
-  $('layerStatus').innerHTML=Object.entries(st.layer_status).map(([k,v])=>
-    `<div class="stat"><span>${names[k]||k}</span><b>${v==='online'||v==='demo'?'🟢':v==='idle'?'⚪':'🟡'} ${v}</b></div>`).join('');
-  $('decisions').innerHTML=(st.decisions||[]).length?st.decisions.map(d=>
-    `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0">
-      <span>${d.name} <span class="dim">${d.ts||''}</span><br>
-      <span class="${cls(d.summary&&d.summary.total_profit)}">总盈亏 ${fmt(d.summary&&d.summary.total_profit)}元</span>
-      <span class="dim">去最佳组 ${fmt(d.summary&&d.summary.profit_ex_best_group)} · 胜 ${d.summary?d.summary.win_groups:''}/36组</span></span>
-      <span>${d.status==='pending'
-        ?`<button class="btn" onclick="decide('${d.id}','approved')">通过</button>
-          <button class="btn ghost" onclick="decide('${d.id}','iterate')">继续迭代</button>
-          <button class="btn ghost" onclick="decide('${d.id}','rejected')">否决</button>`
-        :`<span class="badge on">${d.status}</span>`}</span></div>`).join(''):'暂无';
-  $('tasks').innerHTML=(st.tasks||[]).length?st.tasks.map(t=>
-    `<div>• ${t.title} <span class="badge">${t.status}</span> <span class="dim">${t.created||''}</span></div>`).join(''):'暂无任务';
-  $('susuLog').innerHTML=(st.log||[]).map(l=>`<div>${l.ts} ${l.msg}</div>`).join('')||'暂无';
-}
-async function addTask(){
-  const title=$('taskTitle').value.trim(); if(!title)return;
-  try{ await api('/api/susu/tasks',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({title,kind:'manual'})}); $('taskTitle').value=''; loadSusu(); }
-  catch(e){ alert('演示模式无法派活，请启动本地后端'); }
-}
-async function decide(id,decision){
-  try{ await api('/api/susu/decide',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({id,decision})}); loadSusu(); }
-  catch(e){ alert('演示模式无法判定，请启动本地后端'); }
-}
-
-/* ---------- 数据 ---------- */
-async function loadData(){
-  let d;
-  try{ d=await api('/api/data/coverage'); }
-  catch(e){ d=DEMO&&DEMO.coverage; }
-  if(!d){ $('coverage').textContent='无数据'; return; }
-  const c=d.coverage;
-  $('coverage').innerHTML=`<div class="grid">
-    <div class="stat"><span>行情行数(2016-2022引擎加载)</span><b>${fmt(c.rows)}</b></div>
-    <div class="stat"><span>股票数</span><b>${fmt(c.symbols)}</b></div>
-    <div class="stat"><span>区间</span><b style="font-size:14px">${c.start} ~ ${c.end}</b></div>
-    <div class="stat"><span>交易日</span><b>${fmt(c.trading_days)}</b></div></div>
-    <p class="dim">全量十年数据在 GitHub 仓 luily12138/a-share-10y-qfq；封存集 2023–2025 引擎不加载。</p>`;
-  $('acceptance').innerHTML='<table><tr><th>验收项</th><th>状态</th><th>说明</th></tr>'+
-    d.acceptance_8.map(a=>`<tr><td>${a.item}</td><td>${a.status}</td><td style="text-align:left" class="dim">${a.detail}</td></tr>`).join('')+'</table>';
-}
-
-/* ---------- 回测 ---------- */
-const PRESETS_FALLBACK=[
- {name:'低换手趋势动量(示例)',universe:{exclude_st:true,min_amount_20d:100000000,min_listed_days:250,max_price:100,boards:['main']},factors:[{type:'momentum',window:20,weight:1},{type:'ma_trend',window:20,weight:.5}],top_n:2,position_pct_each:.35,cash_reserve_pct:.3,rebalance_days:20,exit_below_ma:20,slippage_bp:5},
- {name:'低波动大市值防御',universe:{exclude_st:true,min_amount_20d:100000000,min_listed_days:250,max_price:100,boards:['main']},factors:[{type:'low_vol',window:60,weight:1},{type:'large_cap',window:20,weight:.5}],top_n:3,position_pct_each:.3,cash_reserve_pct:.1,rebalance_days:40,exit_below_ma:null,slippage_bp:5},
- {name:'短期反转(对照)',universe:{exclude_st:true,min_amount_20d:100000000,min_listed_days:250,max_price:100,boards:['main']},factors:[{type:'reversal',window:5,weight:1}],top_n:2,position_pct_each:.35,cash_reserve_pct:.3,rebalance_days:10,exit_below_ma:null,slippage_bp:5}];
-function initPresets(){
-  const list=(DEMO&&DEMO.presets)||PRESETS_FALLBACK;
-  $('presetSel').innerHTML=list.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
-  window._presets=list; loadPreset();
-}
-function loadPreset(){ $('strategyJson').value=JSON.stringify(window._presets[$('presetSel').value],null,1); }
-function renderResult(r,el){
-  if(!r.ok){ el.innerHTML='<p class="neg">校验未通过：'+(r.errors||[]).join('；')+'</p>'; return; }
-  const s=r.summary; lastSummary=s;
-  el.innerHTML=`<div class="grid" style="margin:12px 0">
-    <div class="stat"><span>36组总盈亏(元)</span><b class="${cls(s.total_profit)}">${fmt(s.total_profit)}</b></div>
-    <div class="stat"><span>去最佳组(元)</span><b class="${cls(s.profit_ex_best_group)}">${fmt(s.profit_ex_best_group)}</b></div>
-    <div class="stat"><span>盈利组</span><b>${s.win_groups}/36</b></div>
-    <div class="stat"><span>成交笔数</span><b>${s.total_trades}</b></div>
-    <div class="stat"><span>总费用(元)</span><b>${fmt(s.total_fees)}</b></div>
-    <div class="stat"><span>最差组回撤</span><b class="neg">${s.worst_drawdown_pct}%</b></div>
-    <div class="stat"><span>组均收益</span><b class="${cls(s.avg_group_return_pct)}">${s.avg_group_return_pct}%</b></div>
-    <div class="stat"><span>沪深300组均</span><b>${s.hs300_avg_group_return_pct}%</b></div></div>
-    <p class="dim">${r.caliber||''}</p>
-    <div style="overflow:auto"><table><tr><th>组(双月)</th><th>盈亏元</th><th>收益%</th><th>最大回撤%</th><th>成交</th><th>费用元</th><th>沪深300%</th></tr>
-    ${r.groups.map(g=>`<tr><td>${g.start}~${g.end}</td><td class="${cls(g.profit)}">${fmt(g.profit)}</td><td class="${cls(g.return_pct)}">${g.return_pct}</td><td>${g.max_drawdown_pct}</td><td>${g.trades}</td><td>${fmt(g.fees)}</td><td>${g.hs300_return_pct??'—'}</td></tr>`).join('')}
-    </table></div>`;
-}
-async function runBacktest(){
-  let strat; try{ strat=JSON.parse($('strategyJson').value); }
-  catch(e){ alert('JSON格式错误'); return; }
-  $('btBtn').disabled=true; $('btHint').textContent='回测中…(首次需加载数据矩阵)';
-  try{
-    const r=await api('/api/backtest',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({strategy:strat})});
-    renderResult(r,$('btResult'));
-  }catch(e){
-    const demo=DEMO&&DEMO.results&&DEMO.results[strat.name];
-    if(demo){ renderResult(demo,$('btResult'));
-      $('btResult').insertAdjacentHTML('afterbegin','<p class="warn">演示模式：以下为真实引擎预计算结果。改策略实时回测需本地后端。</p>'); }
-    else $('btResult').innerHTML='<p class="warn">演示模式无此策略预计算结果。启动本地后端后可实时回测任意策略。</p>';
-  }
-  $('btBtn').disabled=false;
-}
-
-/* ---------- 三层模型 ---------- */
-const LAYERS=[
- {id:'opus',label:'Opus层 · 想（研究员+质疑者）',model:'claude-opus-5-6',base:'https://api.anthropic.com/v1'},
- {id:'sonnet',label:'Sonnet层 · 验（风控校验）',model:'claude-sonnet-5-6',base:'https://api.anthropic.com/v1'},
- {id:'worker',label:'便宜层 · 跑腿（DeepSeek/Qwen）',model:'deepseek-chat',base:'https://api.deepseek.com/v1'}];
-function initModels(){
-  const saved=JSON.parse(localStorage.getItem('modelConfigs')||'{}');
-  $('modelForms').innerHTML=LAYERS.map(l=>{const c=saved[l.id]||{};
-    return `<h3>${l.label}</h3>
-    <label>模型名</label><input id="m_${l.id}_model" value="${c.model||l.model}">
-    <label>接口地址(OpenAI兼容)</label><input id="m_${l.id}_base" value="${c.base_url||l.base}">
-    <label>API Key（只存本地浏览器，留空=mock演示）</label>
-    <input id="m_${l.id}_key" type="password" value="${c.api_key||''}" placeholder="sk-...">`;}).join('');
-  $('apiBase').value=localStorage.getItem('apiBase')||'';
-}
-function collectConfigs(){
-  const out={};
-  LAYERS.forEach(l=>{
-    const key=$('m_'+l.id+'_key').value.trim();
-    out[l.id]={model:$('m_'+l.id+'_model').value.trim(),
-               base_url:$('m_'+l.id+'_base').value.trim(),
-               api_key:key, mock:!key};
+async function callModel(cfg,system,user,onToken){
+  const resp=await fetch(cfg.base.replace(/\/+$/,'')+'/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
+    body:JSON.stringify({model:cfg.model,stream:true,messages:[{role:'system',content:system},{role:'user',content:user}]})
   });
-  return out;
-}
-function saveModels(){
-  localStorage.setItem('modelConfigs',JSON.stringify(collectConfigs()));
-  localStorage.setItem('apiBase',$('apiBase').value.trim());
-  $('saveHint').textContent='已保存到本地浏览器 ✓';
-}
-
-/* ---------- 迭代闭环 ---------- */
-async function runIterate(){
-  saveModels();
-  $('iterBtn').disabled=true; $('iterHint').textContent='SUSU调度中：Opus出策略→Sonnet校验→回测…';
-  try{
-    const r=await api('/api/iterate',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({configs:collectConfigs(),brief:$('brief').value,prev_summary:lastSummary})});
-    if(r.error){ $('iterResult').innerHTML='<p class="neg">'+r.error+'</p>'; }
-    else if(r.verdict==='reject'){
-      $('iterResult').innerHTML='<p class="warn">Sonnet/结构校验打回：'+(r.errors||[]).join('；')+'</p><pre>'+JSON.stringify(r.strategy,null,1)+'</pre>';
-    }else{
-      $('iterResult').innerHTML=`<h3>本轮策略：${r.strategy.name}</h3>
-        <p class="dim">机制：${r.strategy.rationale||''}<br>风险：${r.strategy.risk_notes||''}</p>
-        <p>${r.steps.map(s=>`<span class="badge">${s.layer}${s.mock?' · mock':''}</span>`).join(' ')}</p>
-        <div id="iterBt"></div>
-        <p class="dim">已登记到 SUSU 指挥官面板待判定。</p>`;
-      renderResult(r.backtest,$('iterBt'));
-      $('strategyJson').value=JSON.stringify(r.strategy,null,1);
+  if(!resp.ok){const t=await resp.text();throw new Error('HTTP '+resp.status+' '+t.slice(0,300));}
+  const reader=resp.body.getReader(),dec=new TextDecoder();let buf='',full='';
+  while(true){
+    if(aborted){reader.cancel();throw new Error('已停止');}
+    const {done,value}=await reader.read(); if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    const lines=buf.split('\n'); buf=lines.pop();
+    for(const line of lines){
+      const s=line.trim(); if(!s.startsWith('data:'))continue;
+      const data=s.slice(5).trim(); if(data==='[DONE]')continue;
+      try{const j=JSON.parse(data);const tok=j.choices?.[0]?.delta?.content||'';
+        if(tok){full+=tok;onToken(full);}}catch(e){}
     }
-  }catch(e){
-    $('iterResult').innerHTML='<p class="warn">演示模式：迭代闭环需本地后端（模型调用+真实回测）。启动方法见仓库 README；下方为预计算示例策略结果。</p><div id="iterBt"></div>';
-    const demo=DEMO&&Object.values(DEMO.results||{})[0];
-    if(demo) renderResult(demo,$('iterBt'));
   }
-  $('iterBtn').disabled=false; $('iterHint').textContent='';
+  if(!full) throw new Error('模型无输出（接口可能不支持流式或模型名不对）');
+  return full;
 }
 
-/* ---------- 记录 ---------- */
-async function loadRuns(){
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function mockSay(body,text){
+  let cur='';
+  for(const ch of text){ if(aborted)throw new Error('已停止'); cur+=ch; body.textContent=cur; if(cur.length%14===0)await sleep(10); }
+  return text;
+}
+
+const SYS_RESEARCHER='你是一名资深中国A股量化策略研究员。输出必须结构化，包含：策略名、经济机制、选股池、信号公式（只用价量/市值等当时可见数据）、排序、仓位、持仓周期、退出规则、异常行情处理（停牌/涨跌停/ST）。禁止未来信息，禁止虚构收益。';
+const SYS_SKEPTIC='你是质疑者，专门挑策略毛病：未来信息、交易成本（1万元本金、佣金万一最低5元）、换手、过拟合、样本量、异常行情无法成交。只挑最致命的3-5条，每条给出修改要求，不要重写策略。';
+const SYS_SONNET='你是风控校验员。按清单逐项校验策略：1未来信息 2成本可行性 3换手 4仓位与100股整手 5异常处理（停牌/涨跌停/ST）6规则可执行性（公式明确、无歧义）。每项写通过/不通过+一句理由。最后单独一行输出结论，格式严格为：结论：通过 或 结论：打回。打回时列出必须修正项。';
+
+async function run(){
+  if(running)return; running=true; aborted=false;
+  $('startBtn').disabled=true;$('stopBtn').disabled=false;$('finalBox').style.display='none';
+  $('log').innerHTML='';
+  const opus={key:$('opusKey').value.trim(),model:$('opusModel').value.trim(),base:$('opusBase').value.trim()};
+  const sonnet={key:$('sonnetKey').value.trim(),model:$('sonnetModel').value.trim(),base:$('sonnetBase').value.trim()};
+  const mock=!opus.key||!sonnet.key;
+  $('modeNote').innerHTML=mock?'<span class="badge mock">MOCK 演示</span> 有 Key 没填，用模拟文本演示流程，不产生付费调用。':'真实调用模型，会产生 API 费用。';
+  const direction=$('direction').value.trim();
+  const maxLoops=Math.max(1,Math.min(5,parseInt($('maxLoops').value)||3));
   try{
-    const d=await api('/api/runs');
-    $('runs').innerHTML=d.runs.length?'<table><tr><th>时间</th><th>策略</th><th>总盈亏</th><th>去最佳组</th><th>胜组</th></tr>'+
-      d.runs.map(r=>`<tr><td>${r.ts||''}</td><td style="text-align:left">${r.name||''}</td>
-      <td class="${cls(r.summary&&r.summary.total_profit)}">${fmt(r.summary&&r.summary.total_profit)}</td>
-      <td>${fmt(r.summary&&r.summary.profit_ex_best_group)}</td><td>${r.summary?r.summary.win_groups+'/36':''}</td></tr>`).join('')+'</table>'
-      :'暂无记录，跑一轮回测或迭代后出现在这里';
-  }catch(e){ $('runs').textContent='演示模式无记录（本地后端运行后自动存档）'; }
-}
+    let body=addMsg('researcher','Opus · 研究员提案');
+    let strategy=mock
+      ? await mockSay(body,'【MOCK】策略名：低波动大市值防御\n经济机制：低波动异象+大市值流动性溢价\n选股池：沪深主板非ST，上市满250天，20日均成交额≥1亿\n信号：60日收益波动率越低越好，市值越大越好，综合排名\n排序：波动率升序与市值降序等权合成，取前2只\n仓位：单只≤35%，合计≤70%，留≥30%现金，100股整手\n持仓周期：每月首个交易日调仓\n退出：跌出前10名或触及ST/停牌风险则下期卖出\n异常处理：开盘涨停不买、跌停不卖、停牌顺延')
+      : await callModel(opus,SYS_RESEARCHER,'研究方向与约束：\n'+direction+'\n\n提出一套策略，结构化输出。',t=>body.textContent=t);
 
-(async()=>{ await loadDemo(); initPresets(); initModels(); loadSusu(); loadData(); })();
+    body=addMsg('skeptic','Opus · 质疑者挑毛病');
+    const critique=mock
+      ? await mockSay(body,'【MOCK】1. 只持2只集中度高，单股暴雷回撤大，要求说明分散与止损。\n2. 月调仓换手与最低佣金占比未算，要求估算年费用。\n3. 波动率窗口60日参数敏感，要求给稳健性说明。')
+      : await callModel(opus,SYS_SKEPTIC,'审查以下策略，挑最致命的问题：\n\n'+strategy,t=>body.textContent=t);
+
+    body=addMsg('researcher','Opus · 研究员修正（定稿）');
+    strategy=mock
+      ? await mockSay(body,strategy+'\n\n【MOCK 修正】补充：单只止损-12%次日开盘卖出；年调仓约12轮，估算费用占比约1.2%；波动率窗口40/60/90日排名取中位数降参数敏感。')
+      : await callModel(opus,SYS_RESEARCHER,'原策略：\n'+strategy+'\n\n质疑意见：\n'+critique+'\n\n逐条回应并输出修正后的完整策略（结构化，全文重出，不要只写改动）。',t=>body.textContent=t);
+
+    let verdict='',passed=false;
+    for(let i=1;i<=maxLoops;i++){
+      body=addMsg('sonnet','Sonnet · 风控校验（第'+i+'轮）');
+      verdict=mock
+        ? await mockSay(body,'【MOCK】1未来信息：通过，只用价量市值。\n2成本可行性：通过，月调仓费用占比可控。\n3换手：通过。\n4仓位整手：通过。\n5异常处理：通过。\n6可执行性：通过。\n结论：通过')
+        : await callModel(sonnet,SYS_SONNET,'校验以下策略：\n\n'+strategy,t=>body.textContent=t);
+      passed=/结论[:：]\s*通过/.test(verdict);
+      if(passed){sysMsg('Sonnet 校验通过。');break;}
+      if(i===maxLoops){sysMsg('已达修正上限 '+maxLoops+' 轮，仍未通过，结果照样可复制，贴回聊天让 SUSU 判断。');break;}
+      sysMsg('Sonnet 打回，退回 Opus 修正后重新校验…');
+      body=addMsg('researcher','Opus · 按打回意见修正（第'+i+'次）');
+      strategy=mock
+        ? await mockSay(body,strategy+'\n【MOCK】已按打回意见修正。')
+        : await callModel(opus,SYS_RESEARCHER,'策略：\n'+strategy+'\n\n风控打回意见：\n'+verdict+'\n\n逐条修正，输出完整策略全文。',t=>body.textContent=t);
+    }
+
+    $('verdict').innerHTML=passed?'<span class="badge pass">校验通过</span>':'<span class="badge reject">未通过（达修正上限）</span>';
+    $('finalText').value='【策略全文】\n'+strategy+'\n\n【Sonnet 风控校验结论】\n'+verdict+(mock?'\n\n（MOCK 演示文本，非真实模型输出）':'');
+    $('finalBox').style.display='block';
+    $('finalBox').scrollIntoView({behavior:'smooth'});
+  }catch(e){
+    sysMsg('出错：'+e.message+'\n常见原因：Key 不对、模型名不对、接口地址不对、中转站不支持浏览器直连（CORS）。');
+  }finally{
+    running=false;$('startBtn').disabled=false;$('stopBtn').disabled=true;
+  }
+}
+$('startBtn').addEventListener('click',run);
+$('stopBtn').addEventListener('click',()=>{aborted=true;});
+$('copyBtn').addEventListener('click',async()=>{
+  const t=$('finalText').value;
+  try{await navigator.clipboard.writeText(t);$('copyNote').textContent='已复制，贴回聊天窗口即可。';}
+  catch(e){$('finalText').select();document.execCommand('copy');$('copyNote').textContent='已复制（兼容模式）。';}
+});
 </script>
 </body>
 </html>
