@@ -24,6 +24,7 @@ button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)
 .skeptic{border-color:var(--warn)}.skeptic .who{color:var(--warn)}
 .sonnet{border-color:#8ab4ff}.sonnet .who{color:#8ab4ff}
 .sys{border-color:var(--mut);color:var(--mut)}
+.tool{border-color:#c792ea;font-size:13px}.tool .who{color:#c792ea}
 .badge{display:inline-block;padding:1px 9px;border-radius:20px;font-size:12px;font-weight:700}
 .pass{background:#12351c;color:var(--ok)}.reject{background:#3d1717;color:var(--bad)}.mock{background:#3a2c10;color:var(--warn)}
 .note{font-size:12px;color:var(--mut)}
@@ -34,6 +35,12 @@ button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)
 <div class="wrap">
 <h1>SUSU Quant Lab</h1>
 <div class="sub">只做两件事：Opus 辩论出策略 → Sonnet 风控校验。回测和判定回 SUSU 聊天窗口。</div>
+
+<div class="card">
+<h2>固定大前提（每轮辩论自动带入，不可改）</h2>
+<details><summary style="cursor:pointer;color:var(--acc)">点开查看全文</summary>
+<pre id="premiseView" style="white-space:pre-wrap;font-size:13px;color:var(--mut)"></pre></details>
+</div>
 
 <div class="card">
 <h2>1 · 模型 Key（只存本机浏览器，不上传）</h2>
@@ -56,6 +63,9 @@ button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)
 </div>
 </div>
 <div class="note">用中转站就把接口地址改成中转站的（如 https://xxx.com/v1），模型名填中转站给的名字。</div>
+<label>数据工具后端地址（留空=预置摘要；本地后端默认 http://127.0.0.1:8765）</label>
+<input id="backendUrl" placeholder="http://127.0.0.1:8765">
+<div class="note">辩论时模型可调用数据查询工具按需查（字段/个股摘要/因子分布/已有回测/公司行为），只返回摘要不塞全量数据。</div>
 </div>
 
 <div class="card">
@@ -86,7 +96,7 @@ button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{return localStorage.getItem('sqlab.'+k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem('sqlab.'+k,v)}catch(e){}}};
-['opusKey','opusModel','opusBase','sonnetKey','sonnetModel','sonnetBase','direction'].forEach(id=>{
+['opusKey','opusModel','opusBase','sonnetKey','sonnetModel','sonnetBase','direction','backendUrl'].forEach(id=>{
   const v=store.get(id,null); if(v!==null&&v!=='') $(id).value=v;
   $(id).addEventListener('change',()=>store.set(id,$(id).value.trim()));
 });
@@ -101,28 +111,93 @@ function addMsg(cls,who){
 }
 function sysMsg(t){addMsg('sys','系统').textContent=t;}
 
+
+const PREMISE = `【固定大前提 · 所有角色共用底座】
+目标：初始虚拟本金10000元，A股纯多头，每两个自然月独立测试，争取找到至少两套具有不同收益来源、扣除交易成本后具备稳定盈利潜力的策略。不是追求某段历史暴利，不保证盈利。
+现状（2017-2022年36组双月回测，独立账户结果加总，非连续复利，目前没有合格策略）：
+- 趋势策略：累计仅盈利258.63元，去掉最佳组即亏损。
+- 成本门槛策略：累计盈利149.91元，但36组仅交易一轮。
+- 扩大候选池、延长训练历史后，36组全部空仓。
+- 量价融合：亏183.29元，仅交易一轮。
+- 纯反转：亏2291.79元；改进退出条件后仍亏619.80元。
+现实约束：仅1万元本金，100股起买，T+1，万一佣金、单笔最低5元，按历史税费、双边5/10bp滑点计算；前一交易日收盘信号、下一交易日开盘成交；停牌涨跌停不能假设成交。
+数据口径：数据仓 https://github.com/luily12138/a-share-10y-qfq ；已有不复权日线、成交额、换手率、历史股本市值、部分ST和退市行情；财报为最新修订值，不是历史当时可见的原始财报，禁止直接用于历史选股。不能使用未来信息。封存集2023-2025锁定不可查。
+数据接入：历史数据不全量塞入，辩论时通过数据查询工具按需查（字段清单与覆盖率/个股时段行情摘要/因子分布统计/已有回测结果/公司行为事件），工具只返回摘要统计。用到哪条自己调工具查哪条，不要凭记忆编数据。
+输出冻结规则格式：选股池、信号公式、入场、排序、仓位、持仓周期、退出、异常行情处理，每项明确且可执行，并注明是否现有数据可计算。
+红线：拒绝虚构收益、未来数据和未经验证的高夏普；不直接给股票推荐，不执行实盘交易。不要迎合已有结论，不要单纯优化现有参数。`;
+document.getElementById('premiseView').textContent = PREMISE;
+
+const TOOL_DEFS=[
+ {type:'function',function:{name:'list_fields',description:'查可用数据字段清单与覆盖率',parameters:{type:'object',properties:{}}}},
+ {type:'function',function:{name:'stock_summary',description:'查某股票某时段行情摘要(不返回逐日原始行)',parameters:{type:'object',properties:{code:{type:'string',description:'6位代码'},start:{type:'string'},end:{type:'string',description:'最晚2022-12-31'}},required:['code','start','end']}}},
+ {type:'function',function:{name:'factor_distribution',description:'查因子横截面分布: turnover/amount/total_mkt_cap/ret20/vol60',parameters:{type:'object',properties:{factor:{type:'string'},year:{type:'integer'}},required:['factor','year']}}},
+ {type:'function',function:{name:'backtest_results',description:'查已有策略回测结果摘要',parameters:{type:'object',properties:{}}}},
+ {type:'function',function:{name:'corporate_actions',description:'查某股票公司行为事件摘要',parameters:{type:'object',properties:{code:{type:'string'}},required:['code']}}}
+];
+const PRESET_TOOLS={
+ list_fields:{source:'预置摘要(无后端)',fields:'不复权日线/成交额/换手率/股本市值(98.67%)/ST(已知97.33%)/涨跌停(97.35%)/昨收派生(99.95%)/退市行情; 财报最新修订值禁止历史选股; 封存集2023-2025锁定'},
+ backtest_results:{source:'预置摘要(无后端)',结果:'趋势+258.63去最佳组亏损; 成本门槛+149.91仅一轮; 量价融合-183.29; 纯反转-2291.79改进后-619.80; 无合格策略'},
+ stock_summary:{source:'预置摘要(无后端)',note:'无后端时个股摘要不可查, 请启动本地后端或凭已有结论判断, 不要编造个股数据'},
+ factor_distribution:{source:'预置摘要(无后端)',note:'无后端时因子分布不可查, 请启动本地后端, 不要编造分布数值'},
+ corporate_actions:{source:'预置摘要(无后端)',note:'无后端时公司行为不可查, 请启动本地后端, 不要编造事件'}
+};
+async function execTool(name,args){
+  const backend=($('backendUrl').value||'').trim().replace(/\/+$/,'');
+  let result;
+  if(backend){
+    try{
+      const r=await fetch(backend+'/api/tools/call',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,args})});
+      result=(await r.json()).result;
+    }catch(e){ result={error:'后端连不上('+e.message+'), 退回预置摘要',...(PRESET_TOOLS[name]||{})}; }
+  }else{
+    result=PRESET_TOOLS[name]||{error:'未知工具'};
+  }
+  const body=addMsg('tool','🔧 工具调用 '+name+'('+JSON.stringify(args)+')');
+  body.textContent=JSON.stringify(result,null,1).slice(0,1200);
+  return result;
+}
+
 async function callModel(cfg,system,user,onToken){
-  const resp=await fetch(cfg.base.replace(/\/+$/,'')+'/chat/completions',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
-    body:JSON.stringify({model:cfg.model,stream:true,messages:[{role:'system',content:system},{role:'user',content:user}]})
-  });
-  if(!resp.ok){const t=await resp.text();throw new Error('HTTP '+resp.status+' '+t.slice(0,300));}
-  const reader=resp.body.getReader(),dec=new TextDecoder();let buf='',full='';
-  while(true){
-    if(aborted){reader.cancel();throw new Error('已停止');}
-    const {done,value}=await reader.read(); if(done)break;
-    buf+=dec.decode(value,{stream:true});
-    const lines=buf.split('\n'); buf=lines.pop();
-    for(const line of lines){
-      const s=line.trim(); if(!s.startsWith('data:'))continue;
-      const data=s.slice(5).trim(); if(data==='[DONE]')continue;
-      try{const j=JSON.parse(data);const tok=j.choices?.[0]?.delta?.content||'';
-        if(tok){full+=tok;onToken(full);}}catch(e){}
+  const messages=[{role:'system',content:PREMISE+'\n\n'+system},{role:'user',content:user}];
+  for(let round=0;round<5;round++){
+    const resp=await fetch(cfg.base.replace(/\/+$/,'')+'/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
+      body:JSON.stringify({model:cfg.model,stream:true,tools:TOOL_DEFS,messages})
+    });
+    if(!resp.ok){const t=await resp.text();throw new Error('HTTP '+resp.status+' '+t.slice(0,300));}
+    const reader=resp.body.getReader(),dec=new TextDecoder();let buf='',full='';const toolCalls={};
+    while(true){
+      if(aborted){reader.cancel();throw new Error('已停止');}
+      const {done,value}=await reader.read(); if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split('\n'); buf=lines.pop();
+      for(const line of lines){
+        const t=line.trim(); if(!t.startsWith('data:'))continue;
+        const data=t.slice(5).trim(); if(data==='[DONE]')continue;
+        try{const j=JSON.parse(data);const delta=j.choices?.[0]?.delta||{};
+          if(delta.content){full+=delta.content;onToken(full);}
+          for(const tc of (delta.tool_calls||[])){
+            const i=tc.index??0; toolCalls[i]=toolCalls[i]||{id:'',name:'',args:''};
+            if(tc.id)toolCalls[i].id=tc.id;
+            if(tc.function?.name)toolCalls[i].name+=tc.function.name;
+            if(tc.function?.arguments)toolCalls[i].args+=tc.function.arguments;
+          }}catch(e){}
+      }
+    }
+    const calls=Object.values(toolCalls).filter(c=>c.name);
+    if(!calls.length){
+      if(!full) throw new Error('模型无输出（接口可能不支持流式/工具或模型名不对）');
+      return full;
+    }
+    messages.push({role:'assistant',content:full||null,tool_calls:calls.map((c,i)=>({id:c.id||('call_'+round+'_'+i),type:'function',function:{name:c.name,arguments:c.args||'{}'}}))});
+    for(let i=0;i<calls.length;i++){
+      let args={}; try{args=JSON.parse(calls[i].args||'{}')}catch(e){}
+      const result=await execTool(calls[i].name,args);
+      messages.push({role:'tool',tool_call_id:calls[i].id||('call_'+round+'_'+i),content:JSON.stringify(result)});
     }
   }
-  if(!full) throw new Error('模型无输出（接口可能不支持流式或模型名不对）');
-  return full;
+  throw new Error('工具调用轮数超上限');
 }
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -147,6 +222,7 @@ async function run(){
   const direction=$('direction').value.trim();
   const maxLoops=Math.max(1,Math.min(5,parseInt($('maxLoops').value)||3));
   try{
+    if(mock){await execTool('list_fields',{});await execTool('backtest_results',{});}
     let body=addMsg('researcher','Opus · 研究员提案');
     let strategy=mock
       ? await mockSay(body,'【MOCK】策略名：低波动大市值防御\n经济机制：低波动异象+大市值流动性溢价\n选股池：沪深主板非ST，上市满250天，20日均成交额≥1亿\n信号：60日收益波动率越低越好，市值越大越好，综合排名\n排序：波动率升序与市值降序等权合成，取前2只\n仓位：单只≤35%，合计≤70%，留≥30%现金，100股整手\n持仓周期：每月首个交易日调仓\n退出：跌出前10名或触及ST/停牌风险则下期卖出\n异常处理：开盘涨停不买、跌停不卖、停牌顺延')
