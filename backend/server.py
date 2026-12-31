@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import engine, models
+import engine, models, tools
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRONTEND = os.path.join(ROOT, "frontend")
@@ -101,6 +101,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"coverage": m.coverage, "acceptance_8": ACCEPTANCE_8,
                                "sealed": {"range": "2023-2025", "locked": True,
                                           "note": "封存验证集: 策略冻结前不可开启, 引擎未加载该段数据"}})
+        if path == "/api/tools/list":
+            return self._json({"tools": tools.TOOL_DEFS})
         if path == "/api/presets":
             return self._json({"models": models.PRESETS, "factors": engine.FACTOR_DEFS,
                                "default_strategy": engine.DEFAULT_STRATEGY})
@@ -200,6 +202,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"verdict": "pass", "strategy": strat,
                                "backtest": bt, "steps": steps})
 
+        if path == "/api/tools/call":
+            # 数据查询工具: 模型按需查, 只返回摘要统计
+            return self._json({"result": tools.call_tool(body.get("name", ""),
+                                                         body.get("args", {}))})
         if path == "/api/model/chat":
             cfg = body.get("config", {})
             return self._json(models.chat(cfg, body.get("system", ""), body.get("user", "")))
